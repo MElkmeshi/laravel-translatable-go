@@ -42,19 +42,19 @@ Implement the three-method `translatable.Model` interface on your model. See the
 ## Usage
 
 ```go
-translations := translatable.ForModel(ctx, &newsItem)
-if err := translations.SetTranslation(ctx, "name", "en", "Name in English"); err != nil {
-    return err
+func translate(ctx context.Context, newsItem *NewsItem) error {
+    translations := translatable.ForModel(ctx, newsItem)
+    if err := translations.SetTranslations(ctx, "name", map[string]any{
+        "en": "Name in English",
+        "nl": "Naam in het Nederlands",
+    }); err != nil {
+        return err
+    }
+    return model.Save(ctx, newsItem)
 }
-if err := translations.SetTranslation(ctx, "name", "nl", "Naam in het Nederlands"); err != nil {
-    return err
-}
-if err := model.Save(ctx, &newsItem); err != nil {
-    return err
-}
-
-name, err := translations.GetTranslation(ctx, "name", "nl", false)
 ```
+
+Import `context`, `github.com/spatie/laravel-translatable-go` and `go.laravel.com/model`. `NewsItem` is your application model. To read Dutch without fallback, call `translatable.ForModel(ctx, newsItem).GetTranslation(ctx, "name", "nl", false)` and check its returned error.
 
 Use a request, job, listener or command context for mutations. Setters dispatch `TranslationHasBeenSetEvent` through Laravel but do not save your model. Nested keys such as `meta->description` preserve sibling JSON fields. `GetTranslations`, `SetTranslations`, `ReplaceTranslations` and the removal methods work with locale maps.
 
