@@ -3,11 +3,11 @@ title: Upgrading
 weight: 3
 ---
 
-### From PHP or Rust
+### From PHP
 
-Keep your locale-indexed JSON schema. Replace traits and attributes with the `Model` interface. Replace property interception with an explicit `For(model, config)` view. Save with Laravel Go's native model API. There is no service-provider discovery, PHP facade, package-tools dependency or package-owned model.
+Keep your locale-indexed JSON schema. Implement the `Model` interface and use `ForModel(ctx, model)` instead of reading and writing translated properties directly. Save with Laravel Go's native model API.
 
-Locale lists, bulk write order and fallback-any use lexical order instead of insertion order. Empty scope inputs match no rows. Empty nested maps clear only their nested path. Callback errors preserve the fallback, while mutator, storage and event errors propagate.
+When falling back to any locale, Go selects in alphabetical locale order rather than PHP's insertion order. Missing-translation callback errors preserve the fallback value. Mutator, storage and event errors are returned to the caller.
 
 ### Go release policy
 

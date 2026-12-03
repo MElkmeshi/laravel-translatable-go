@@ -1,8 +1,8 @@
 ---
 title: Questions and issues
-weight: 97
+weight: 5
 ---
 
-For questions, use [GitHub Discussions](https://github.com/spatie/laravel-translatable-go/discussions). Report reproducible bugs in the [issue tracker](https://github.com/spatie/laravel-translatable-go/issues), including your Go version, Laravel Go version, database driver and a small example.
+Find yourself stuck using the package? Found a bug? Do you have general questions or suggestions for improving the package? Feel free to [create an issue on GitHub](https://github.com/spatie/laravel-translatable-go/issues), we'll try to address it as soon as possible.
 
-Report security vulnerabilities privately using the repository's security policy.
+If you've found a bug regarding security, please follow [our security policy](https://github.com/spatie/laravel-translatable-go/blob/main/SECURITY.md) instead of using the issue tracker.

@@ -12,15 +12,17 @@ go get github.com/spatie/laravel-translatable-go@v0.1.1
 Add the package explicitly in `bootstrap/app.go`:
 
 ```go
-Packages: []laravel.Package{
-    translatable.New(func(cfg *translatable.Config) {
-        cfg.Locale = "en"
-        cfg.FallbackLocale = "en"
-    }),
-},
+func Options() laravel.Options {
+	return laravel.Options{Packages: []laravel.Package{
+		translatable.New(func(cfg *translatable.Config) {
+			cfg.Locale = "en"
+			cfg.FallbackLocale = "en"
+		}),
+	}}
+}
 ```
 
-Import `github.com/spatie/laravel-translatable-go` and alias `go.laravel.com` as `laravel`. Installing the module alone does not activate package registration. The package uses Laravel's native registrar, not a package-tools wrapper.
+Import `github.com/spatie/laravel-translatable-go` and alias `go.laravel.com` as `laravel`.
 
 ## Making a model translatable
 
@@ -36,56 +38,50 @@ Here's an example of a prepared model:
 package models
 
 import (
-    "fmt"
-    "go.laravel.com/db"
+	"fmt"
+	"go.laravel.com/db"
 )
 
 type NewsItem struct {
-    ID   int64        `json:"id"`
-    Name db.JSON[any] `json:"name"`
-    Meta db.JSON[any] `json:"meta"`
+	ID   int64        `json:"id"`
+	Name db.JSON[any] `json:"name"`
+	Meta db.JSON[any] `json:"meta"`
 }
 
 func (*NewsItem) TranslatableAttributes() []string {
-    return []string{"name", "meta->description"}
+	return []string{"name", "meta->description"}
 }
 
 func (n *NewsItem) TranslationAttribute(column string) (any, error) {
-    switch column {
-    case "name":
-        return n.Name.V, nil
-    case "meta":
-        return n.Meta.V, nil
-    default:
-        return nil, fmt.Errorf("unknown JSON column %s", column)
-    }
+	switch column {
+	case "name":
+		return n.Name.V, nil
+	case "meta":
+		return n.Meta.V, nil
+	default:
+		return nil, fmt.Errorf("unknown JSON column %s", column)
+	}
 }
 
 func (n *NewsItem) SetTranslationAttribute(column string, value any) error {
-    switch column {
-    case "name":
-        n.Name.V = value
-    case "meta":
-        n.Meta.V = value
-    default:
-        return fmt.Errorf("unknown JSON column %s", column)
-    }
-    return nil
+	switch column {
+	case "name":
+		n.Name.V = value
+	case "meta":
+		n.Meta.V = value
+	default:
+		return fmt.Errorf("unknown JSON column %s", column)
+	}
+	return nil
 }
 ```
 
 Create the `news_items` table in your application's migrations with `table.ID()`, `table.JSON("name")` and `table.JSON("meta")`. Use `model.Create(ctx, &newsItem)` for a new model and `model.Save(ctx, &newsItem)` for an existing model. No package-owned model or migration is required.
 
-The adapter receives base column names, not nested paths. Values must be JSON-shaped Go values, with `map[string]any` for objects and `[]any` for lists. `db.JSON[any]` decodes these types directly. Use `*db.JSON[any]` and handle nil in your adapter if you need SQL NULL. JSON null and SQL NULL are different database values.
-
-You can use a different storage type or model without changing the package. Adapt its raw values in these methods. `TranslatableAttributes` can merge declarations from embedded types and remove duplicates automatically through the translation view. There is no PHP attribute or trait emulation.
+The adapter receives base column names, even for nested paths such as `meta->description`. Use `map[string]any` for JSON objects and `[]any` for lists.
 
 ## Configuration
 
-Registration reads `APP_LOCALE` and `APP_FALLBACK_LOCALE`, both defaulting to `en`. `TRANSLATABLE_FALLBACK_LOCALE` overrides the application fallback. The boolean settings `TRANSLATABLE_FALLBACK_ANY`, `TRANSLATABLE_ALLOW_NULL` and `TRANSLATABLE_ALLOW_EMPTY_STRING` default to false. `TRANSLATABLE_LOCALES` is a comma-separated search-locale list.
+The default locale and fallback come from `APP_LOCALE` and `APP_FALLBACK_LOCALE`, both English by default. Configuration callbacks override environment settings.
 
-Callbacks passed to `New` run after environment defaults. Invalid environment booleans prevent startup. `From(ctx)` returns the application-scoped configuration. Treat it as immutable after startup. A view can use its own copied `Config` for request-specific defaults. Reusing a package registration across applications does not share settings.
-
-Use `translatable.ForModel(ctx, &newsItem)` to create a view with the current application's settings. The view still calls your model's adapter methods, fallback policy, accessors and mutators. No base model is required. If you prefer model methods, an application-owned `Translations(ctx)` method can return this view without storing request state on the model.
-
-The framework has no PHP-style runtime locale facade. `UsingLocale("nl")` changes one view, not a global locale. `DefaultConfig()` is also available for explicit configuration outside registration.
+Use `translatable.ForModel(ctx, &newsItem)` to work with your model and the application's settings. `UsingLocale("nl")` changes the locale for that view, not for the whole application. See [handling missing translations](basic-usage/handling-missing-translations.md) to customize fallback behavior.

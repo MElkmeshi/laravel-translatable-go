@@ -4,7 +4,7 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/spatie/laravel-translatable-go/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/laravel-translatable-go/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/spatie/laravel-translatable-go.svg)](https://pkg.go.dev/github.com/spatie/laravel-translatable-go)
 
-This package makes Laravel Go models translatable. Translations are stored as JSON. There is no extra table needed to hold them. Your application owns its models and chooses the JSON columns exposed to the package.
+This package makes Laravel Go models translatable. Translations are stored as JSON. There is no extra table needed to hold them.
 
 ## Support us
 
@@ -26,14 +26,14 @@ Install the package explicitly in `bootstrap/app.go`:
 
 ```go
 import (
-    "github.com/spatie/laravel-translatable-go"
-    laravel "go.laravel.com"
+	"github.com/spatie/laravel-translatable-go"
+	laravel "go.laravel.com"
 )
 
 func Options() laravel.Options {
-    return laravel.Options{
-        Packages: []laravel.Package{ translatable.New() },
-    }
+	return laravel.Options{
+		Packages: []laravel.Package{translatable.New()},
+	}
 }
 ```
 
@@ -43,33 +43,31 @@ Implement the three-method `translatable.Model` interface on your model. See the
 
 ```go
 func translate(ctx context.Context, newsItem *NewsItem) error {
-    translations := translatable.ForModel(ctx, newsItem)
-    if err := translations.SetTranslations(ctx, "name", map[string]any{
-        "en": "Name in English",
-        "nl": "Naam in het Nederlands",
-    }); err != nil {
-        return err
-    }
-    return model.Save(ctx, newsItem)
+	translations := translatable.ForModel(ctx, newsItem)
+	if err := translations.SetTranslations(ctx, "name", map[string]any{
+		"en": "Name in English",
+		"nl": "Naam in het Nederlands",
+	}); err != nil {
+		return err
+	}
+	return model.Save(ctx, newsItem)
 }
 ```
 
 Import `context`, `github.com/spatie/laravel-translatable-go` and `go.laravel.com/model`. `NewsItem` is your application model. To read Dutch without fallback, call `translatable.ForModel(ctx, newsItem).GetTranslation(ctx, "name", "nl", false)` and check its returned error.
 
-Use a request, job, listener or command context for mutations. Setters dispatch `TranslationHasBeenSetEvent` through Laravel but do not save your model. Nested keys such as `meta->description` preserve sibling JSON fields. `GetTranslations`, `SetTranslations`, `ReplaceTranslations` and the removal methods work with locale maps.
-
-Configure defaults with `New(func(cfg *translatable.Config) { cfg.Locale = "nl" })`. Callbacks override environment defaults. Models can customize fallback policy, accessors and mutators through optional interfaces. Unlike PHP's insertion-ordered arrays, locale lists and fallback-any selection use lexical order in Go.
-
-`ForModel` uses the current application's configuration and your model's existing adapter methods. Use `translatable.For(&newsItem, config)` for an explicitly configured view outside an application. Neither helper changes ordinary struct field access or saves the model for you.
+Use `GetAttribute` to read the current locale, or `UsingLocale("nl")` to change the locale for one translation view. Setters change the model in memory, so don't forget to save it.
 
 Query translations before pagination using native model scopes:
 
 ```go
-items, err := model.Query[NewsItem]().
-    Scope(translatable.WhereTranslationLike[NewsItem](
-        []string{"name"}, "news", []string{"en", "nl"}, *translatable.From(ctx),
-    )).
-    Get(ctx)
+func searchNews(ctx context.Context) ([]NewsItem, error) {
+	return model.Query[NewsItem]().
+		Scope(translatable.WhereTranslationLike[NewsItem](
+			[]string{"name"}, "news", []string{"en", "nl"}, *translatable.From(ctx),
+		)).
+		Get(ctx)
+}
 ```
 
 See the [documentation](https://spatie.be/docs/laravel-translatable-go/v1/introduction).

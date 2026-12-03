@@ -3,4 +3,6 @@ title: About us
 weight: 101
 ---
 
-We're [Spatie](https://spatie.be), a web development agency in Antwerp, Belgium. We maintain open source packages for PHP, Laravel, Go and Rust. You can find our packages on [our open source page](https://spatie.be/open-source).
+[Spatie](https://spatie.be) is a web development agency based in Antwerp, Belgium.
+
+Open source software is used in all projects we deliver. Laravel, Nginx, Ubuntu are just a few of the free pieces of software we use every single day. For this, we are very grateful. When we feel we have solved a problem in a way that can help other developers, we release our code as open source software [on GitHub](https://github.com/spatie).
