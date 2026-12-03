@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.1
+
+- Add `ForModel(ctx, model)` to create translation views with application-scoped settings.
+- Document model-owned convenience methods and retain explicit configuration through `For`.
+
 ## v0.1.0
 
 Initial Go port of Spatie's Laravel Translatable. Includes JSON-backed application-owned models, nested paths, locale fallback, model mutators and accessors, translation events, native SQL model scopes, factory helpers and PHP-structured documentation.

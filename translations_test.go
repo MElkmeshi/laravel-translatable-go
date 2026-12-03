@@ -69,7 +69,7 @@ func newApp(t testing.TB, pkg laravel.Package, with ...laraveltest.Option) *lara
 		Routes: laravel.Routes{Bare: func(route *routing.Router, _ *config.Config) {
 			route.Get("/translation", func(r *web.Request) *web.Response {
 				n := NewsItem{Name: db.NewJSON[any](map[string]any{"en": "Hello", "nl": "Hallo", "fr": "Bonjour"})}
-				value, err := translatable.For(&n, *translatable.From(r)).GetAttribute(r, "name")
+				value, err := translatable.ForModel(r, &n).GetAttribute(r, "name")
 				if err != nil {
 					return web.Fail(err)
 				}
@@ -120,7 +120,7 @@ func TestPersistenceNestedTranslationsAndPresentation(t *testing.T) {
 	ctx := client.Context()
 	events := eventtest.New(client)
 	n := NewsItem{Meta: db.NewJSON[any](map[string]any{"sibling": "keep"})}
-	view := translatable.For(&n, *translatable.From(ctx)).UsingLocale("nl")
+	view := translatable.ForModel(ctx, &n).UsingLocale("nl")
 	check(t, view.SetAttribute(ctx, "name", "Hallo"))
 	check(t, view.SetTranslation(ctx, "name", "en", "Hello 世界"))
 	check(t, view.SetTranslation(ctx, "meta->description", "en", []any{"a", "b"}))

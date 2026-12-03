@@ -6,7 +6,7 @@ weight: 4
 You can install the package with Go modules:
 
 ```sh
-go get github.com/spatie/laravel-translatable-go@v0.1.0
+go get github.com/spatie/laravel-translatable-go@v0.1.1
 ```
 
 Add the package explicitly in `bootstrap/app.go`:
@@ -85,5 +85,7 @@ You can use a different storage type or model without changing the package. Adap
 Registration reads `APP_LOCALE` and `APP_FALLBACK_LOCALE`, both defaulting to `en`. `TRANSLATABLE_FALLBACK_LOCALE` overrides the application fallback. The boolean settings `TRANSLATABLE_FALLBACK_ANY`, `TRANSLATABLE_ALLOW_NULL` and `TRANSLATABLE_ALLOW_EMPTY_STRING` default to false. `TRANSLATABLE_LOCALES` is a comma-separated search-locale list.
 
 Callbacks passed to `New` run after environment defaults. Invalid environment booleans prevent startup. `From(ctx)` returns the application-scoped configuration. Treat it as immutable after startup. A view can use its own copied `Config` for request-specific defaults. Reusing a package registration across applications does not share settings.
+
+Use `translatable.ForModel(ctx, &newsItem)` to create a view with the current application's settings. The view still calls your model's adapter methods, fallback policy, accessors and mutators. No base model is required. If you prefer model methods, an application-owned `Translations(ctx)` method can return this view without storing request state on the model.
 
 The framework has no PHP-style runtime locale facade. `UsingLocale("nl")` changes one view, not a global locale. `DefaultConfig()` is also available for explicit configuration outside registration.

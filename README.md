@@ -19,7 +19,7 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 Requires Go 1.27 or newer and Laravel Go `go.laravel.com v0.1.0`.
 
 ```sh
-go get github.com/spatie/laravel-translatable-go@v0.1.0
+go get github.com/spatie/laravel-translatable-go@v0.1.1
 ```
 
 Install the package explicitly in `bootstrap/app.go`:
@@ -42,7 +42,7 @@ Implement the three-method `translatable.Model` interface on your model. See the
 ## Usage
 
 ```go
-translations := translatable.For(&newsItem, *translatable.From(ctx))
+translations := translatable.ForModel(ctx, &newsItem)
 if err := translations.SetTranslation(ctx, "name", "en", "Name in English"); err != nil {
     return err
 }
@@ -59,6 +59,8 @@ name, err := translations.GetTranslation(ctx, "name", "nl", false)
 Use a request, job, listener or command context for mutations. Setters dispatch `TranslationHasBeenSetEvent` through Laravel but do not save your model. Nested keys such as `meta->description` preserve sibling JSON fields. `GetTranslations`, `SetTranslations`, `ReplaceTranslations` and the removal methods work with locale maps.
 
 Configure defaults with `New(func(cfg *translatable.Config) { cfg.Locale = "nl" })`. Callbacks override environment defaults. Models can customize fallback policy, accessors and mutators through optional interfaces. Unlike PHP's insertion-ordered arrays, locale lists and fallback-any selection use lexical order in Go.
+
+`ForModel` uses the current application's configuration and your model's existing adapter methods. Use `translatable.For(&newsItem, config)` for an explicitly configured view outside an application. Neither helper changes ordinary struct field access or saves the model for you.
 
 Query translations before pagination using native model scopes:
 

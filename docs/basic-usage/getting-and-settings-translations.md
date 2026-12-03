@@ -10,7 +10,7 @@ First, prepare your model as instructed in [the installation instructions](../in
 The easiest way to set a translation for the current locale is to use `SetAttribute`:
 
 ```go
-translations := translatable.For(&newsItem, *translatable.From(ctx)).UsingLocale("nl")
+translations := translatable.ForModel(ctx, &newsItem).UsingLocale("nl")
 if err := translations.SetAttribute(ctx, "name", "Nieuwe vertaling"); err != nil {
     return err
 }

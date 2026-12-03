@@ -61,4 +61,10 @@ func (p *Package) Register(app *laravel.Registrar) error {
 // From returns the configuration installed in ctx's Laravel application.
 func From(ctx context.Context) *Config { return laravel.ServicesOf[*Config](ctx) }
 
+// ForModel creates a translation view over an application model using the
+// current application's settings. Use For for an explicitly configured view.
+func ForModel(ctx context.Context, model Model) *Translations {
+	return For(model, *From(ctx))
+}
+
 var _ laravel.Package = (*Package)(nil)
